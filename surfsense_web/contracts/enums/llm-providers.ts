@@ -182,6 +182,12 @@ export const LLM_PROVIDERS: LLMProvider[] = [
 		apiBase: "https://models.github.ai/inference",
 	},
 	{
+		value: "GITHUB_COPILOT",
+		label: "GitHub Copilot",
+		example: "gpt-4o, claude-sonnet-4.5, gemini-2.5-pro",
+		description: "Models via GitHub Copilot subscription",
+	},
+	{
 		value: "CUSTOM",
 		label: "Custom Provider",
 		example: "your-custom-model",

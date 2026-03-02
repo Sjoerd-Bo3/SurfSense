@@ -83,6 +83,7 @@ PROVIDER_MAP = {
     "MOONSHOT": "openai",
     "ZHIPU": "openai",
     "GITHUB_MODELS": "github",
+    "GITHUB_COPILOT": "github-copilot",
     "HUGGINGFACE": "huggingface",
     "CUSTOM": "custom",
 }

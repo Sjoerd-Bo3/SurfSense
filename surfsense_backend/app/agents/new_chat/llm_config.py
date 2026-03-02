@@ -25,6 +25,7 @@ from app.services.llm_router_service import (
     get_auto_mode_llm,
     is_auto_mode,
 )
+from app.services.copilot_service import ChatCopilot
 
 # Provider mapping for LiteLLM model string construction
 PROVIDER_MAP = {
@@ -47,6 +48,7 @@ PROVIDER_MAP = {
     "MOONSHOT": "openai",
     "ZHIPU": "openai",
     "GITHUB_MODELS": "github",
+    "GITHUB_COPILOT": "github-copilot",
     "REPLICATE": "replicate",
     "PERPLEXITY": "perplexity",
     "ANYSCALE": "anyscale",
@@ -371,7 +373,7 @@ def create_chat_litellm_from_config(llm_config: dict) -> ChatLiteLLM | None:
 
 def create_chat_litellm_from_agent_config(
     agent_config: AgentConfig,
-) -> ChatLiteLLM | ChatLiteLLMRouter | None:
+) -> ChatLiteLLM | ChatLiteLLMRouter | ChatCopilot | None:
     """
     Create a ChatLiteLLM or ChatLiteLLMRouter instance from an AgentConfig.
 
@@ -394,6 +396,10 @@ def create_chat_litellm_from_agent_config(
         except Exception as e:
             print(f"Error creating ChatLiteLLMRouter: {e}")
             return None
+
+    # Handle GitHub Copilot — uses its own SDK, not LiteLLM
+    if agent_config.provider == "GITHUB_COPILOT":
+        return ChatCopilot(model=agent_config.model_name)
 
     # Build the model string
     if agent_config.custom_provider:

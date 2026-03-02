@@ -1525,6 +1525,26 @@ export const LLM_MODELS: LLMModel[] = [
 		provider: "GITHUB_MODELS",
 		contextWindow: "64K",
 	},
+
+	// GitHub Copilot
+	{
+		value: "gpt-4o",
+		label: "GPT-4o (Copilot)",
+		provider: "GITHUB_COPILOT",
+		contextWindow: "128K",
+	},
+	{
+		value: "claude-sonnet-4.5",
+		label: "Claude Sonnet 4.5 (Copilot)",
+		provider: "GITHUB_COPILOT",
+		contextWindow: "200K",
+	},
+	{
+		value: "gemini-2.5-pro",
+		label: "Gemini 2.5 Pro (Copilot)",
+		provider: "GITHUB_COPILOT",
+		contextWindow: "1M",
+	},
 ];
 
 // Helper function to get models by provider

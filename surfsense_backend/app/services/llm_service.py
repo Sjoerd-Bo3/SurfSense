@@ -8,6 +8,7 @@ from sqlalchemy.future import select
 
 from app.config import config
 from app.db import NewLLMConfig, SearchSpace
+from app.services.copilot_service import ChatCopilot, CopilotClientService
 from app.services.llm_router_service import (
     AUTO_MODE_ID,
     ChatLiteLLMRouter,
@@ -91,6 +92,13 @@ async def validate_llm_config(
         - error_message: Empty string if valid, error description if invalid
     """
     try:
+        # GitHub Copilot uses its own SDK, not LiteLLM
+        if provider == "GITHUB_COPILOT":
+            if not CopilotClientService.is_initialized():
+                return False, "GitHub Copilot is not configured. Set GITHUB_COPILOT_TOKEN env var."
+            logger.info("Validated GitHub Copilot config for model: %s", model_name)
+            return True, ""
+
         # Build the model string for litellm
         if custom_provider:
             model_string = f"{custom_provider}/{model_name}"
@@ -128,6 +136,7 @@ async def validate_llm_config(
                 "MOONSHOT": "openai",
                 "ZHIPU": "openai",  # GLM needs special handling
                 "GITHUB_MODELS": "github",
+                "GITHUB_COPILOT": "github-copilot",
             }
             provider_prefix = provider_map.get(provider, provider.lower())
             model_string = f"{provider_prefix}/{model_name}"
@@ -242,6 +251,9 @@ async def get_search_space_llm_instance(
                 return None
 
             # Build model string for global config
+            if global_config.get("provider") == "GITHUB_COPILOT":
+                return ChatCopilot(model=global_config["model_name"])
+
             if global_config.get("custom_provider"):
                 model_string = (
                     f"{global_config['custom_provider']}/{global_config['model_name']}"
@@ -315,6 +327,10 @@ async def get_search_space_llm_instance(
             )
             return None
 
+        # Handle GitHub Copilot — uses its own SDK, not LiteLLM
+        if llm_config.provider.value == "GITHUB_COPILOT":
+            return ChatCopilot(model=llm_config.model_name)
+
         # Build the model string for litellm
         if llm_config.custom_provider:
             model_string = f"{llm_config.custom_provider}/{llm_config.model_name}"
@@ -351,6 +367,7 @@ async def get_search_space_llm_instance(
                 "MOONSHOT": "openai",
                 "ZHIPU": "openai",
                 "GITHUB_MODELS": "github",
+                "GITHUB_COPILOT": "github-copilot",
             }
             provider_prefix = provider_map.get(
                 llm_config.provider.value, llm_config.provider.value.lower()

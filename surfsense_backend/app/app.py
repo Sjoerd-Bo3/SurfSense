@@ -26,6 +26,7 @@ from app.agents.new_chat.checkpointer import (
     setup_checkpointer_tables,
 )
 from app.config import config, initialize_image_gen_router, initialize_llm_router
+from app.services.copilot_service import CopilotClientService
 from app.db import User, create_db_and_tables, get_async_session
 from app.routes import router as crud_router
 from app.routes.auth_routes import router as auth_router
@@ -223,6 +224,7 @@ async def lifespan(app: FastAPI):
     await setup_checkpointer_tables()
     initialize_llm_router()
     initialize_image_gen_router()
+    await CopilotClientService.initialize()
     try:
         await asyncio.wait_for(seed_surfsense_docs(), timeout=120)
     except TimeoutError:
@@ -236,6 +238,7 @@ async def lifespan(app: FastAPI):
     yield
 
     await close_checkpointer()
+    await CopilotClientService.shutdown()
 
 
 def registration_allowed():
